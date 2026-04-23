@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#00B894">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SplitEasy">
+<meta name="description" content="Split expenses with friends easily">
+<title>SplitEasy — Expense Splitter</title>
+
+<link rel="manifest" href="data:application/json,{%22name%22:%22SplitEasy%22,%22short_name%22:%22SplitEasy%22,%22start_url%22:%22.%22,%22display%22:%22standalone%22,%22background_color%22:%22%2300B894%22,%22theme_color%22:%22%2300B894%22,%22icons%22:[{%22src%22:%22data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%2300B894'/><text y='.9em' font-size='80' x='10'>💸</text></svg>%22,%22sizes%22:%22any%22,%22type%22:%22image/svg+xml%22}]}">
+
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --green: #00B894;
+    --green-dark: #009B7D;
+    --green-light: #55EFC4;
+    --red: #FF6B6B;
+    --orange: #FDCB6E;
+    --bg: #F0F7F5;
+    --card: #ffffff;
+    --text: #2D3436;
+    --text-light: #636E72;
+    --border: #E0EEE9;
+    --shadow: 0 4px 20px rgba(0,184,148,0.12);
+    --radius: 18px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    max-width: 430px;
+    margin: 0 auto;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: linear-gradient(135deg, var(--green) 0%, var(--green-dark) 100%);
+    color: white;
+    padding: 50px 20px 80px;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 200px; height: 200px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 50%;
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: -60px; left: -20px;
+    width: 160px; height: 160px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 50%;
+  }
+  .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  .app-title { font-size: 22px; font-weight: 900; letter-spacing: -0.5px; }
+  .app-title span { opacity: 0.75; }
+  .avatar-btn {
+    width: 38px; height: 38px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; cursor: pointer; border: none; color: white;
+  }
+  .balance-section { position: relative; z-index: 1; }
+  .balance-label { font-size: 13px; opacity: 0.8; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
+  .balance-amount { font-size: 42px; font-weight: 900; letter-spacing: -2px; margin: 4px 0 16px; }
+  .balance-pills { display: flex; gap: 10px; }
+  .pill {
+    background: rgba(255,255,255,0.18);
+    backdrop-filter: blur(10px);
+    border-radius: 50px;
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .pill.owe { background: rgba(255,107,107,0.3); }
+  .pill.lent { background: rgba(85,239,196,0.3); }
+
+  /* ── MAIN CONTENT ── */
+  .content {
+    padding: 0 16px 100px;
+    margin-top: -40px;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    margin-bottom: 14px;
+    overflow: hidden;
+  }
+  .card-header {
+    padding: 16px 18px 10px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .card-title {
+    font-size: 13px; font-weight: 800;
+    text-transform: uppercase; letter-spacing: 1px;
+    color: var(--text-light);
+  }
+  .see-all {
+    font-size: 12px; font-weight: 700; color: var(--green);
+    background: none; border: none; cursor: pointer;
+  }
+
+  /* ── QUICK ACTIONS ── */
+  .quick-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+  .qa-btn {
+    background: var(--card);
+    border: none; border-radius: var(--radius);
+    padding: 18px 16px;
+    display: flex; align-items: center; gap: 12px;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    text-align: left;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .qa-btn:active { transform: scale(0.96); box-shadow: none; }
+  .qa-icon {
+    width: 44px; height: 44px;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .qa-icon.green { background: #E8F8F5; }
+  .qa-icon.orange { background: #FFF8E7; }
+  .qa-icon.blue { background: #EEF2FF; }
+  .qa-icon.red { background: #FFF0F0; }
+  .qa-label { font-size: 13px; font-weight: 700; color: var(--text); }
+  .qa-sub { font-size: 11px; color: var(--text-light); margin-top: 2px; }
+
+  /* ── EXPENSE LIST ── */
+  .expense-item {
+    padding: 14px 18px;
+    display: flex; align-items: center; gap: 14px;
+    border-top: 1px solid var(--border);
+    cursor: pointer;
+    transition: background 0.1s;
+  }
+  .expense-item:first-of-type { border-top: none; }
+  .expense-item:active { background: var(--bg); }
+  .expense-emoji {
+    width: 44px; height: 44px;
+    background: var(--bg);
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; flex-shrink: 0;
+  }
+  .expense-info { flex: 1; min-width: 0; }
+  .expense-name { font-size: 15px; font-weight: 700; }
+  .expense-meta { font-size: 12px; color: var(--text-light); margin-top: 2px; }
+  .expense-amount { text-align: right; }
+  .expense-total { font-size: 14px; font-weight: 800; }
+  .expense-share { font-size: 11px; font-weight: 700; margin-top: 3px; }
+  .expense-share.owe { color: var(--red); }
+  .expense-share.lent { color: var(--green); }
+  .expense-share.yours { color: var(--text-light); }
+
+  /* ── GROUPS ── */
+  .group-item {
+    padding: 14px 18px;
+    display: flex; align-items: center; gap: 14px;
+    border-top: 1px solid var(--border);
+    cursor: pointer;
+    transition: background 0.1s;
+  }
+  .group-item:first-of-type { border-top: none; }
+  .group-item:active { background: var(--bg); }
+  .group-avatar {
+    width: 46px; height: 46px;
+    border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; flex-shrink: 0;
+  }
+  .group-info { flex: 1; }
+  .group-name { font-size: 15px; font-weight: 800; }
+  .group-meta { font-size: 12px; color: var(--text-light); margin-top: 2px; }
+  .group-balance { text-align: right; }
+  .group-amount { font-size: 14px; font-weight: 800; }
+  .group-amount.owe { color: var(--red); }
+  .group-amount.lent { color: var(--green); }
+  .group-amount.settled { color: var(--text-light); }
+
+  /* ── BOTTOM NAV ── */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 100%; max-width: 430px;
+    background: white;
+    border-top: 1px solid var(--border);
+    display: grid; grid-template-columns: 1fr 1fr 72px 1fr 1fr;
+    align-items: end;
+    padding: 8px 0 max(12px, env(safe-area-inset-bottom));
+    z-index: 100;
+    box-shadow: 0 -4px 20px rgba(0,0,0,0.06);
+  }
+  .nav-item {
+    display: flex; flex-direction: column; align-items: center;
+    gap: 3px; cursor: pointer; background: none; border: none;
+    padding: 4px 0;
+    transition: transform 0.15s;
+  }
+  .nav-item:active { transform: scale(0.9); }
+  .nav-icon { font-size: 22px; line-height: 1; }
+  .nav-label { font-size: 10px; font-weight: 700; color: var(--text-light); }
+  .nav-item.active .nav-label { color: var(--green); }
+  .nav-item.active .nav-icon { filter: drop-shadow(0 0 4px rgba(0,184,148,0.4)); }
+  .nav-center {
+    display: flex; align-items: center; justify-content: center;
+    padding-bottom: 8px;
+  }
+  .fab {
+    width: 58px; height: 58px;
+    background: linear-gradient(135deg, var(--green), var(--green-dark));
+    border-radius: 20px;
+    border: none;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px; color: white;
+    box-shadow: 0 6px 20px rgba(0,184,148,0.4);
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .fab:active { transform: scale(0.92); box-shadow: 0 2px 10px rgba(0,184,148,0.3); }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 200;
+    display: flex; align-items: flex-end;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.3s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: white;
+    border-radius: 28px 28px 0 0;
+    padding: 24px 20px max(28px, env(safe-area-inset-bottom));
+    width: 100%;
+    transform: translateY(100%);
+    transition: transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+  .modal-overlay.open .modal { transform: translateY(0); }
+  .modal-handle {
+    width: 40px; height: 4px;
+    background: #DFE6E9;
+    border-radius: 2px;
+    margin: 0 auto 20px;
+  }
+  .modal-title { font-size: 20px; font-weight: 900; margin-bottom: 20px; }
+
+  /* ── FORM ── */
+  .form-group { margin-bottom: 16px; }
+  .form-label { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: var(--text-light); margin-bottom: 6px; display: block; }
+  .form-input {
+    width: 100%; padding: 14px 16px;
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 16px; font-weight: 600;
+    color: var(--text);
+    background: var(--bg);
+    outline: none;
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+  }
+  .form-input:focus { border-color: var(--green); background: white; }
+  .amount-input { font-size: 24px; font-weight: 900; text-align: center; }
+
+  .emoji-picker { display: flex; gap: 8px; flex-wrap: wrap; }
+  .emoji-btn {
+    width: 44px; height: 44px;
+    background: var(--bg);
+    border: 2px solid transparent;
+    border-radius: 12px;
+    font-size: 20px; cursor: pointer;
+    transition: all 0.15s;
+  }
+  .emoji-btn.selected { border-color: var(--green); background: #E8F8F5; }
+
+  .split-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .split-opt {
+    padding: 12px;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    text-align: center;
+    cursor: pointer;
+    font-size: 13px; font-weight: 700;
+    transition: all 0.15s;
+    background: white;
+  }
+  .split-opt.selected { border-color: var(--green); background: #E8F8F5; color: var(--green); }
+
+  .members-list { display: flex; flex-direction: column; gap: 8px; }
+  .member-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 14px;
+    background: var(--bg);
+    border-radius: 12px;
+  }
+  .member-check {
+    width: 22px; height: 22px;
+    border-radius: 6px;
+    border: 2px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.15s;
+  }
+  .member-check.checked { background: var(--green); border-color: var(--green); }
+  .member-name { font-size: 14px; font-weight: 700; flex: 1; }
+  .member-share { font-size: 13px; font-weight: 800; color: var(--green); }
+
+  .btn-primary {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, var(--green), var(--green-dark));
+    color: white;
+    border: none; border-radius: 16px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 16px; font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(0,184,148,0.35);
+    transition: transform 0.15s, box-shadow 0.15s;
+    margin-top: 8px;
+  }
+  .btn-primary:active { transform: scale(0.97); box-shadow: 0 2px 8px rgba(0,184,148,0.2); }
+
+  /* ── SETTLE SCREEN ── */
+  .settle-row {
+    padding: 14px 18px;
+    border-top: 1px solid var(--border);
+    display: flex; align-items: center; gap: 12px;
+  }
+  .settle-row:first-of-type { border-top: none; }
+  .settle-avatars { display: flex; align-items: center; gap: 6px; flex: 1; }
+  .s-avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 800;
+    flex-shrink: 0;
+  }
+  .arrow-icon { font-size: 16px; color: var(--text-light); }
+  .settle-amount { font-size: 15px; font-weight: 800; color: var(--red); }
+  .settle-btn {
+    padding: 7px 14px;
+    background: var(--green);
+    color: white;
+    border: none; border-radius: 50px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 12px; font-weight: 800;
+    cursor: pointer;
+  }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed;
+    bottom: 90px;
+    left: 50%; transform: translateX(-50%) translateY(20px);
+    background: #2D3436;
+    color: white;
+    padding: 12px 20px;
+    border-radius: 50px;
+    font-size: 14px; font-weight: 700;
+    z-index: 300;
+    opacity: 0;
+    transition: all 0.3s;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ── VIEWS ── */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* ── PWA INSTALL BANNER ── */
+  .install-banner {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    padding: 14px 18px;
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 14px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+  .install-banner-icon { font-size: 28px; }
+  .install-banner-text { flex: 1; font-size: 13px; font-weight: 700; line-height: 1.4; }
+  .install-banner-btn {
+    background: rgba(255,255,255,0.25);
+    border: none; border-radius: 10px;
+    padding: 8px 14px; color: white;
+    font-family: 'Nunito', sans-serif;
+    font-size: 12px; font-weight: 800;
+    cursor: pointer; white-space: nowrap;
+  }
+  .close-banner { background: none; border: none; color: rgba(255,255,255,0.7); font-size: 18px; cursor: pointer; }
+
+  .section-date {
+    font-size: 11px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 1px; color: var(--text-light);
+    padding: 8px 18px 4px;
+  }
+
+  /* Animations */
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .card { animation: slideUp 0.4s ease backwards; }
+  .card:nth-child(2) { animation-delay: 0.05s; }
+  .card:nth-child(3) { animation-delay: 0.1s; }
+  .card:nth-child(4) { animation-delay: 0.15s; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════ HEADER ═══════════ -->
+<div class="header">
+  <div class="header-top">
+    <div class="app-title">Split<span>Easy</span> 💸</div>
+    <button class="avatar-btn" onclick="showToast('Profile settings')">👤</button>
+  </div>
+  <div class="balance-section">
+    <div class="balance-label">Total Balance</div>
+    <div class="balance-amount" id="totalBalance">₹0</div>
+    <div class="balance-pills">
+      <div class="pill lent">↑ You lent <span id="totalLent">₹0</span></div>
+      <div class="pill owe">↓ You owe <span id="totalOwe">₹0</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ CONTENT ══════════ -->
+<div class="content">
+
+  <!-- PWA Install Banner -->
+  <div class="install-banner" id="installBanner">
+    <div class="install-banner-icon">📲</div>
+    <div class="install-banner-text">Add to Home Screen for best experience!</div>
+    <button class="install-banner-btn" onclick="showInstallGuide()">How?</button>
+    <button class="close-banner" onclick="document.getElementById('installBanner').style.display='none'">✕</button>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="quick-actions">
+    <button class="qa-btn" onclick="openModal('addExpense')">
+      <div class="qa-icon green">➕</div>
+      <div>
+        <div class="qa-label">Add Expense</div>
+        <div class="qa-sub">Split a bill</div>
+      </div>
+    </button>
+    <button class="qa-btn" onclick="openModal('addGroup')">
+      <div class="qa-icon orange">👥</div>
+      <div>
+        <div class="qa-label">New Group</div>
+        <div class="qa-sub">Create group</div>
+      </div>
+    </button>
+    <button class="qa-btn" onclick="openModal('settle')">
+      <div class="qa-icon blue">✅</div>
+      <div>
+        <div class="qa-label">Settle Up</div>
+        <div class="qa-sub">Clear debts</div>
+      </div>
+    </button>
+    <button class="qa-btn" onclick="openModal('addMember')">
+      <div class="qa-icon red">👤</div>
+      <div>
+        <div class="qa-label">Add Friend</div>
+        <div class="qa-sub">Invite people</div>
+      </div>
+    </button>
+  </div>
+
+  <!-- Recent Expenses -->
+  <div class="card" id="expensesCard">
+    <div class="card-header">
+      <div class="card-title">Recent Expenses</div>
+      <button class="see-all" onclick="switchTab('expenses')">See all</button>
+    </div>
+    <div id="expensesList"></div>
+  </div>
+
+  <!-- Groups -->
+  <div class="card" id="groupsCard">
+    <div class="card-header">
+      <div class="card-title">Your Groups</div>
+      <button class="see-all" onclick="switchTab('groups')">See all</button>
+    </div>
+    <div id="groupsList"></div>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════ BOTTOM NAV ═══════ -->
+<nav class="bottom-nav">
+  <button class="nav-item active" id="tab-home" onclick="switchTab('home')">
+    <div class="nav-icon">🏠</div>
+    <div class="nav-label">Home</div>
+  </button>
+  <button class="nav-item" id="tab-expenses" onclick="switchTab('expenses')">
+    <div class="nav-icon">📋</div>
+    <div class="nav-label">Expenses</div>
+  </button>
+  <div class="nav-center">
+    <button class="fab" onclick="openModal('addExpense')">＋</button>
+  </div>
+  <button class="nav-item" id="tab-groups" onclick="switchTab('groups')">
+    <div class="nav-icon">👥</div>
+    <div class="nav-label">Groups</div>
+  </button>
+  <button class="nav-item" id="tab-settle" onclick="switchTab('settle')">
+    <div class="nav-icon">💳</div>
+    <div class="nav-label">Settle</div>
+  </button>
+</nav>
+
+<!-- ═══════════════════════════════════════ MODALS ═══════════ -->
+
+<!-- ADD EXPENSE MODAL -->
+<div class="modal-overlay" id="addExpenseModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Add Expense ✨</div>
+
+    <div class="form-group">
+      <label class="form-label">Category</label>
+      <div class="emoji-picker" id="categoryPicker">
+        <button class="emoji-btn selected" data-cat="🍕" onclick="selectCat(this,'🍕')">🍕</button>
+        <button class="emoji-btn" data-cat="🛒" onclick="selectCat(this,'🛒')">🛒</button>
+        <button class="emoji-btn" data-cat="🚕" onclick="selectCat(this,'🚕')">🚕</button>
+        <button class="emoji-btn" data-cat="🏨" onclick="selectCat(this,'🏨')">🏨</button>
+        <button class="emoji-btn" data-cat="🎬" onclick="selectCat(this,'🎬')">🎬</button>
+        <button class="emoji-btn" data-cat="💊" onclick="selectCat(this,'💊')">💊</button>
+        <button class="emoji-btn" data-cat="⚡" onclick="selectCat(this,'⚡')">⚡</button>
+        <button class="emoji-btn" data-cat="🎮" onclick="selectCat(this,'🎮')">🎮</button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Description</label>
+      <input class="form-input" id="expenseDesc" placeholder="What was this for?" type="text">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Amount (₹)</label>
+      <input class="form-input amount-input" id="expenseAmount" placeholder="0.00" type="number" inputmode="decimal">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Group</label>
+      <select class="form-input" id="expenseGroup"></select>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Who Paid?</label>
+      <select class="form-input" id="expensePaidBy"></select>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Split Type</label>
+      <div class="split-options">
+        <div class="split-opt selected" onclick="selectSplit(this,'equal')">⚖️ Equal</div>
+        <div class="split-opt" onclick="selectSplit(this,'paidByMe')">💳 Exact</div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Split Between</label>
+      <div class="members-list" id="splitMembersList"></div>
+    </div>
+
+    <button class="btn-primary" onclick="addExpense()">Add Expense 💸</button>
+  </div>
+</div>
+
+<!-- ADD GROUP MODAL -->
+<div class="modal-overlay" id="addGroupModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Create Group 👥</div>
+    <div class="form-group">
+      <label class="form-label">Group Name</label>
+      <input class="form-input" id="groupName" placeholder="e.g. Goa Trip, Flatmates..." type="text">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Icon</label>
+      <div class="emoji-picker">
+        <button class="emoji-btn selected" data-g="✈️" onclick="selectGroupIcon(this,'✈️')">✈️</button>
+        <button class="emoji-btn" data-g="🏠" onclick="selectGroupIcon(this,'🏠')">🏠</button>
+        <button class="emoji-btn" data-g="🍻" onclick="selectGroupIcon(this,'🍻')">🍻</button>
+        <button class="emoji-btn" data-g="💼" onclick="selectGroupIcon(this,'💼')">💼</button>
+        <button class="emoji-btn" data-g="🎉" onclick="selectGroupIcon(this,'🎉')">🎉</button>
+        <button class="emoji-btn" data-g="🏕️" onclick="selectGroupIcon(this,'🏕️')">🏕️</button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Members (comma separated)</label>
+      <input class="form-input" id="groupMembers" placeholder="Raj, Priya, Mihir..." type="text">
+    </div>
+    <button class="btn-primary" onclick="addGroup()">Create Group ✨</button>
+  </div>
+</div>
+
+<!-- ADD MEMBER MODAL -->
+<div class="modal-overlay" id="addMemberModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Add Friend 👋</div>
+    <div class="form-group">
+      <label class="form-label">Friend's Name</label>
+      <input class="form-input" id="friendName" placeholder="Enter name" type="text">
+    </div>
+    <button class="btn-primary" onclick="addMember()">Add Friend</button>
+  </div>
+</div>
+
+<!-- SETTLE MODAL -->
+<div class="modal-overlay" id="settleModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Settle Up 🤝</div>
+    <div id="settleList"></div>
+    <div id="allSettled" style="text-align:center;padding:30px 0;display:none">
+      <div style="font-size:48px">🎉</div>
+      <div style="font-size:16px;font-weight:800;margin-top:8px">All settled up!</div>
+      <div style="font-size:13px;color:var(--text-light);margin-top:4px">No pending balances</div>
+    </div>
+  </div>
+</div>
+
+<!-- INSTALL GUIDE MODAL -->
+<div class="modal-overlay" id="installModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">📲 Add to Home Screen</div>
+    <div style="background:var(--bg);border-radius:14px;padding:16px;margin-bottom:16px">
+      <div style="font-size:13px;font-weight:700;color:var(--text-light);margin-bottom:8px">iPhone / Safari:</div>
+      <div style="font-size:14px;line-height:1.8">
+        1️⃣ Tap the <strong>Share</strong> button (□↑)<br>
+        2️⃣ Scroll down & tap <strong>"Add to Home Screen"</strong><br>
+        3️⃣ Tap <strong>"Add"</strong> — Done! 🎉
+      </div>
+    </div>
+    <div style="background:var(--bg);border-radius:14px;padding:16px;margin-bottom:16px">
+      <div style="font-size:13px;font-weight:700;color:var(--text-light);margin-bottom:8px">Android / Chrome:</div>
+      <div style="font-size:14px;line-height:1.8">
+        1️⃣ Tap the <strong>⋮ Menu</strong> (3 dots)<br>
+        2️⃣ Tap <strong>"Add to Home Screen"</strong><br>
+        3️⃣ Tap <strong>"Add"</strong> — Done! 🎉
+      </div>
+    </div>
+    <button class="btn-primary" onclick="closeModal('installModal')">Got it! 👍</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════ DATA ══════════════════
+let state = JSON.parse(localStorage.getItem('spliteasy') || 'null') || {
+  members: ['You', 'Raj', 'Priya', 'Mihir'],
+  groups: [
+    { id: 1, name: 'Goa Trip', icon: '✈️', members: ['You', 'Raj', 'Priya', 'Mihir'] },
+    { id: 2, name: 'Flatmates', icon: '🏠', members: ['You', 'Raj', 'Priya'] }
+  ],
+  expenses: [
+    { id: 1, desc: 'Hotel Booking', emoji: '🏨', amount: 8000, groupId: 1, paidBy: 'You', splitWith: ['You','Raj','Priya','Mihir'], date: '2024-01-15' },
+    { id: 2, desc: 'Beach Shack Dinner', emoji: '🍕', amount: 2400, groupId: 1, paidBy: 'Raj', splitWith: ['You','Raj','Priya','Mihir'], date: '2024-01-16' },
+    { id: 3, desc: 'Electricity Bill', emoji: '⚡', amount: 1800, groupId: 2, paidBy: 'You', splitWith: ['You','Raj','Priya'], date: '2024-01-20' },
+    { id: 4, desc: 'Grocery Shopping', emoji: '🛒', amount: 950, groupId: 2, paidBy: 'Priya', splitWith: ['You','Raj','Priya'], date: '2024-01-22' },
+  ],
+  nextId: 5,
+  nextGroupId: 3
+};
+
+let selectedCat = '🍕';
+let selectedGroupIcon = '✈️';
+let selectedSplitType = 'equal';
+let checkedMembers = {};
+
+function saveState() {
+  localStorage.setItem('spliteasy', JSON.stringify(state));
+}
+
+// ═══════════════════════════════════════ COMPUTE BALANCES ══════
+function computeBalances() {
+  const balances = {}; // balances[a][b] = amount a owes b
+  state.members.forEach(m => balances[m] = {});
+
+  state.expenses.forEach(exp => {
+    const share = exp.amount / exp.splitWith.length;
+    exp.splitWith.forEach(m => {
+      if (m !== exp.paidBy) {
+        if (!balances[m][exp.paidBy]) balances[m][exp.paidBy] = 0;
+        balances[m][exp.paidBy] += share;
+      }
+    });
+  });
+
+  // Net balances
+  let youLent = 0, youOwe = 0;
+  const settlements = [];
+
+  state.members.forEach(person => {
+    state.members.forEach(creditor => {
+      if (person === creditor) return;
+      const owed = (balances[person][creditor] || 0) - (balances[creditor][person] || 0);
+      if (owed > 0 && person === 'You') youOwe += owed;
+      if (owed > 0 && creditor === 'You') youLent += owed;
+      if (owed > 0.01 && person === 'You') {
+        settlements.push({ from: person, to: creditor, amount: owed });
+      }
+      if (owed > 0.01 && creditor === 'You') {
+        settlements.push({ from: person, to: creditor, amount: owed });
+      }
+    });
+  });
+
+  return { youLent, youOwe, settlements };
+}
+
+function groupBalance(groupId) {
+  let youLent = 0, youOwe = 0;
+  const groupExpenses = state.expenses.filter(e => e.groupId === groupId);
+  groupExpenses.forEach(exp => {
+    const share = exp.amount / exp.splitWith.length;
+    if (exp.paidBy === 'You' && exp.splitWith.includes('You')) {
+      youLent += exp.amount - share;
+    } else if (exp.splitWith.includes('You') && exp.paidBy !== 'You') {
+      youOwe += share;
+    }
+  });
+  return youLent - youOwe;
+}
+
+// ═══════════════════════════════════════ RENDER ════════════════
+function render() {
+  const { youLent, youOwe, settlements } = computeBalances();
+  const net = youLent - youOwe;
+
+  document.getElementById('totalBalance').textContent = '₹' + Math.abs(net).toFixed(0);
+  document.getElementById('totalLent').textContent = '₹' + youLent.toFixed(0);
+  document.getElementById('totalOwe').textContent = '₹' + youOwe.toFixed(0);
+
+  renderExpenses();
+  renderGroups();
+  renderSettle(settlements);
+}
+
+function renderExpenses() {
+  const list = document.getElementById('expensesList');
+  const recent = [...state.expenses].reverse().slice(0, 5);
+  if (recent.length === 0) {
+    list.innerHTML = '<div style="padding:20px;text-align:center;color:var(--text-light);font-size:14px">No expenses yet. Add one! ✨</div>';
+    return;
+  }
+  list.innerHTML = recent.map(exp => {
+    const share = exp.amount / exp.splitWith.length;
+    const isYou = exp.paidBy === 'You';
+    const inSplit = exp.splitWith.includes('You');
+    let shareText = '', shareClass = 'yours';
+    if (isYou && inSplit && exp.splitWith.length > 1) {
+      shareText = 'you lent ₹' + (exp.amount - share).toFixed(0);
+      shareClass = 'lent';
+    } else if (!isYou && inSplit) {
+      shareText = 'you owe ₹' + share.toFixed(0);
+      shareClass = 'owe';
+    } else {
+      shareText = 'not involved';
+    }
+    const group = state.groups.find(g => g.id === exp.groupId);
+    return `<div class="expense-item">
+      <div class="expense-emoji">${exp.emoji}</div>
+      <div class="expense-info">
+        <div class="expense-name">${exp.desc}</div>
+        <div class="expense-meta">${exp.paidBy} paid • ${group ? group.name : 'No group'}</div>
+      </div>
+      <div class="expense-amount">
+        <div class="expense-total">₹${exp.amount.toFixed(0)}</div>
+        <div class="expense-share ${shareClass}">${shareText}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderGroups() {
+  const list = document.getElementById('groupsList');
+  if (state.groups.length === 0) {
+    list.innerHTML = '<div style="padding:20px;text-align:center;color:var(--text-light);font-size:14px">No groups yet. Create one! 👥</div>';
+    return;
+  }
+  list.innerHTML = state.groups.map(g => {
+    const bal = groupBalance(g.id);
+    const cls = bal > 0 ? 'lent' : bal < 0 ? 'owe' : 'settled';
+    const balText = bal === 0 ? 'All settled' : (bal > 0 ? 'you are owed ₹' : 'you owe ₹') + Math.abs(bal).toFixed(0);
+    const colors = ['#E8F8F5','#FFF8E7','#EEF2FF','#FFF0F0','#F0F8FF'];
+    const ci = state.groups.indexOf(g) % colors.length;
+    return `<div class="group-item">
+      <div class="group-avatar" style="background:${colors[ci]}">${g.icon}</div>
+      <div class="group-info">
+        <div class="group-name">${g.name}</div>
+        <div class="group-meta">${g.members.length} members</div>
+      </div>
+      <div class="group-balance">
+        <div class="group-amount ${cls}">${balText}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderSettle(settlements) {
+  const list = document.getElementById('settleList');
+  const allSettled = document.getElementById('allSettled');
+  if (!settlements || settlements.length === 0) {
+    list.innerHTML = '';
+    allSettled.style.display = 'block';
+    return;
+  }
+  allSettled.style.display = 'none';
+  const avatarColors = { 'You': '#00B894', 'Raj': '#6C5CE7', 'Priya': '#FD79A8', 'Mihir': '#FDCB6E' };
+  list.innerHTML = settlements.map((s, i) => {
+    const fc = avatarColors[s.from] || '#636E72';
+    const tc = avatarColors[s.to] || '#636E72';
+    return `<div class="settle-row">
+      <div class="settle-avatars">
+        <div class="s-avatar" style="background:${fc}20;color:${fc}">${s.from[0]}</div>
+        <div class="arrow-icon">→</div>
+        <div class="s-avatar" style="background:${tc}20;color:${tc}">${s.to[0]}</div>
+        <div style="margin-left:8px">
+          <div style="font-size:13px;font-weight:700">${s.from} owes ${s.to}</div>
+        </div>
+      </div>
+      <div class="settle-amount">₹${s.amount.toFixed(0)}</div>
+      <button class="settle-btn" onclick="settleUp(${i})">Pay</button>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════ ACTIONS ═══════════════
+function addExpense() {
+  const desc = document.getElementById('expenseDesc').value.trim();
+  const amount = parseFloat(document.getElementById('expenseAmount').value);
+  const groupId = parseInt(document.getElementById('expenseGroup').value);
+  const paidBy = document.getElementById('expensePaidBy').value;
+
+  if (!desc) { showToast('⚠️ Please add a description'); return; }
+  if (!amount || amount <= 0) { showToast('⚠️ Enter a valid amount'); return; }
+
+  const group = state.groups.find(g => g.id === groupId);
+  const splitWith = group ? group.members.filter(m => checkedMembers[m] !== false) : ['You'];
+
+  state.expenses.push({
+    id: state.nextId++,
+    desc, emoji: selectedCat, amount, groupId,
+    paidBy, splitWith,
+    date: new Date().toISOString().split('T')[0]
+  });
+
+  saveState();
+  closeModal('addExpenseModal');
+  render();
+  showToast('✅ Expense added!');
+  document.getElementById('expenseDesc').value = '';
+  document.getElementById('expenseAmount').value = '';
+}
+
+function addGroup() {
+  const name = document.getElementById('groupName').value.trim();
+  const membersRaw = document.getElementById('groupMembers').value;
+  if (!name) { showToast('⚠️ Enter a group name'); return; }
+
+  const extraMembers = membersRaw.split(',').map(m => m.trim()).filter(Boolean);
+  const members = ['You', ...extraMembers.filter(m => m !== 'You')];
+  extraMembers.forEach(m => { if (!state.members.includes(m)) state.members.push(m); });
+
+  state.groups.push({ id: state.nextGroupId++, name, icon: selectedGroupIcon, members });
+  saveState();
+  closeModal('addGroupModal');
+  render();
+  showToast('🎉 Group created!');
+  document.getElementById('groupName').value = '';
+  document.getElementById('groupMembers').value = '';
+}
+
+function addMember() {
+  const name = document.getElementById('friendName').value.trim();
+  if (!name) { showToast('⚠️ Enter a name'); return; }
+  if (state.members.includes(name)) { showToast('Already added!'); return; }
+  state.members.push(name);
+  saveState();
+  closeModal('addMemberModal');
+  render();
+  showToast('👋 Friend added!');
+  document.getElementById('friendName').value = '';
+}
+
+function settleUp(index) {
+  const { settlements } = computeBalances();
+  const s = settlements[index];
+  showToast(`✅ ${s.from} paid ₹${s.amount.toFixed(0)} to ${s.to}`);
+  // Add a settlement expense
+  state.expenses.push({
+    id: state.nextId++, desc: `Settlement: ${s.from} → ${s.to}`,
+    emoji: '✅', amount: s.amount, groupId: state.groups[0]?.id || 1,
+    paidBy: s.from, splitWith: [s.from, s.to],
+    date: new Date().toISOString().split('T')[0]
+  });
+  saveState();
+  render();
+  const { settlements: newS } = computeBalances();
+  renderSettle(newS);
+}
+
+// ═══════════════════════════════════════ UI HELPERS ════════════
+function openModal(type) {
+  if (type === 'addExpense') {
+    // Populate group dropdown
+    const sel = document.getElementById('expenseGroup');
+    sel.innerHTML = state.groups.map(g => `<option value="${g.id}">${g.icon} ${g.name}</option>`).join('');
+    // Populate members + paidBy for first group
+    const firstGroupId = state.groups[0]?.id;
+    updateSplitMembers(firstGroupId);
+    updatePaidBy(firstGroupId);
+    sel.onchange = () => {
+      const gid = parseInt(sel.value);
+      updateSplitMembers(gid);
+      updatePaidBy(gid);
+    };
+    document.getElementById('addExpenseModal').classList.add('open');
+  } else if (type === 'addGroup') {
+    document.getElementById('addGroupModal').classList.add('open');
+  } else if (type === 'addMember') {
+    document.getElementById('addMemberModal').classList.add('open');
+  } else if (type === 'settle') {
+    const { settlements } = computeBalances();
+    renderSettle(settlements);
+    document.getElementById('settleModal').classList.add('open');
+  } else if (type === 'installGuide') {
+    document.getElementById('installModal').classList.add('open');
+  }
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+// Close modal on overlay click
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', e => {
+    if (e.target === overlay) overlay.classList.remove('open');
+  });
+});
+
+function updateSplitMembers(groupId) {
+  const group = state.groups.find(g => g.id === groupId);
+  const members = group ? group.members : ['You'];
+  checkedMembers = {};
+  members.forEach(m => checkedMembers[m] = true);
+
+  const avatarColors = { 'You': '#00B894', 'Raj': '#6C5CE7', 'Priya': '#FD79A8', 'Mihir': '#FDCB6E' };
+  const container = document.getElementById('splitMembersList');
+  container.innerHTML = members.map(m => `
+    <div class="member-row">
+      <div class="member-check checked" id="check-${m}" onclick="toggleMember('${m}')">✓</div>
+      <div class="s-avatar" style="background:${(avatarColors[m]||'#636E72')}20;color:${avatarColors[m]||'#636E72'};width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px">${m[0]}</div>
+      <div class="member-name">${m}</div>
+    </div>
+  `).join('');
+}
+
+function updatePaidBy(groupId) {
+  const group = state.groups.find(g => g.id === groupId);
+  const members = group ? group.members : ['You'];
+  const sel = document.getElementById('expensePaidBy');
+  sel.innerHTML = members.map(m => `<option value="${m}"${m==='You'?' selected':''}>${m}</option>`).join('');
+}
+
+function toggleMember(name) {
+  checkedMembers[name] = !checkedMembers[name];
+  const el = document.getElementById('check-' + name);
+  el.classList.toggle('checked', checkedMembers[name]);
+  el.textContent = checkedMembers[name] ? '✓' : '';
+}
+
+function selectCat(btn, cat) {
+  document.querySelectorAll('#categoryPicker .emoji-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selectedCat = cat;
+}
+
+function selectGroupIcon(btn, icon) {
+  btn.closest('.emoji-picker').querySelectorAll('.emoji-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selectedGroupIcon = icon;
+}
+
+function selectSplit(el, type) {
+  document.querySelectorAll('.split-opt').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedSplitType = type;
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const t = document.getElementById('tab-' + tab);
+  if (t) t.classList.add('active');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function showInstallGuide() {
+  document.getElementById('installBanner').style.display = 'none';
+  document.getElementById('installModal').classList.add('open');
+}
+
+// ═══════════════════════════════════════ INIT ══════════════════
+render();
+
+// Hide install banner if already installed as PWA
+if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) {
+  document.getElementById('installBanner').style.display = 'none';
+}
+
+// Service Worker for offline
+if ('serviceWorker' in navigator) {
+  const sw = `
+    const CACHE = 'spliteasy-v1';
+    self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(['.']))));
+    self.addEventListener('fetch', e => e.respondWith(caches.match(e.request).then(r => r || fetch(e.request))));
+  `;
+  const blob = new Blob([sw], { type: 'application/javascript' });
+  navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(() => {});
+}
+</script>
+</body>
+</html>
